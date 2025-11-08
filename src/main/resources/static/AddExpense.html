@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Add & View Expenses - Expense Tracker</title>
+  <style>
+   
+ /* Top Bar */
+    .top-bar {
+      width: 100%;
+      height: 60px;
+      background-color: #1a1a1a;  /* dark black-gray */
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .top-bar h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    /* Navbar */
+    .navbar {
+      display: flex;
+      gap: 25px;
+    }
+    .navbar a {
+      color: white;
+      text-decoration: none;
+      font-size: 17px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: background 0.3s, color 0.3s, transform 0.2s;
+    }
+    .navbar a:hover {
+      background-color: #444;
+      color: #ffcc00;
+      transform: translateY(-2px);
+    }
+    /* Layout */
+    .content {
+      display: flex;
+      margin-top: 60px; /* below top bar */
+    }
+    /* Sidebar */
+    .left-box {
+      width: 230px;
+      background: #2c3e50; /* Dark blue */
+      min-height: 100vh;
+      padding-top: 25px;
+      position: fixed;
+      top: 60px;   /* below top bar */
+      left: 0;
+      border-right: 2px solid #ccc;
+      color: white;
+    }
+    .left-box h2 {
+      margin: 0 0 20px 15px;
+      font-size: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding-bottom: 10px;
+    }
+    .left-box ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 10px;
+    }
+    .left-box ul li {
+      margin: 18px 0;
+      padding-left: 20px;
+    }
+    .left-box ul li a {
+      text-decoration: none;
+      color: #ecf0f1;
+      font-size: 16px;
+      display: block;
+      transition: 0.3s;
+    }
+    .left-box ul li a:hover {
+      color: #00bcd4;
+      transform: translateX(8px);
+    }
+    /* Main Section */
+    .main {
+      margin-left: 250px; /* width of sidebar */
+      padding: 25px;
+      background: #f4f6f8;
+      min-height: 100vh;
+      color: #333;
+      max-width: 900px;
+    }
+    .main h2 {
+      color: #222;
+      margin-bottom: 12px;
+      font-size: 24px;
+      border-left: 4px solid #00bcd4;
+      padding-left: 10px;
+    }
+    /* Section Styling */
+    section {
+      margin-bottom: 45px;
+      padding: 20px 25px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      transition: transform 0.2s;
+    }
+    section:hover {
+      transform: scale(1.01);
+    }
+    /* Form Styles */
+    form {
+      max-width: 100%;
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    form input {
+      flex: 1 1 200px;
+      padding: 10px;
+      font-size: 16px;
+      border: 1.5px solid #ccc;
+      border-radius: 6px;
+      transition: border-color 0.3s;
+    }
+    form input:focus {
+      border-color: #00bcd4;
+      outline: none;
+    }
+    form button {
+      flex: 1 1 100px;
+      padding: 12px;
+      font-size: 18px;
+      background: #00bcd4;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+      align-self: center;
+    }
+    form button:hover {
+      background: #0288a9;
+    }
+    /* Filter & View Buttons */
+    .filter-container {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filter-container input[type="text"] {
+      padding: 10px;
+      font-size: 16px;
+      border: 1.5px solid #ccc;
+      border-radius: 6px;
+      width: 200px;
+      transition: border-color 0.3s;
+    }
+    .filter-container input[type="text"]:focus {
+      border-color: #00bcd4;
+      outline: none;
+    }
+    .filter-container button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #00bcd4;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .filter-container button:hover {
+      background: #0288a9;
+    }
+    /* Table Styles */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 12px;
+      text-align: center;
+    }
+    th {
+      background: #2c3e50;
+      color: white;
+    }
+    tbody tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+    tbody tr:hover {
+      background: #e0f7fa;
+    }
+    /* Responsive */
+    @media (max-width: 600px) {
+      form {
+        flex-direction: column;
+      }
+      form button {
+        width: 100%;
+      }
+      .filter-container {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .filter-container input[type="text"],
+      .filter-container button {
+        width: 100%;
+      }
+      .main {
+        margin-left: 0;
+        padding: 15px;
+      }
+      .left-box {
+        display: none; /* Hide sidebar on small screens */
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <h2>Expense Tracker: Track today, Save Tomorrow</h2>
+    <div class="navbar">
+      <a href="index.html#home">Home</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#services">Services</a>
+      <a href="index.html#contact">Contact</a>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="left-box">
+      <h2>Menu</h2>
+      <ul>
+        <li><a href="Page2.html">📊 Dashboard</a></li>
+        <li><a href="AddExpense.html">➕ Add Expense</a></li>
+        <li><a href="#view-expense">📜 View Expenses</a></li>
+        <li><a href="index.html#reports">📈 Reports</a></li>
+        <br /><br /><br /><br /><br />
+        <li><a href="index.html#settings">⚙ Settings</a></li>
+      </ul>
+    </div>
+
+    <div class="main">
+      <section id="add-expense">
+        <h2>➕ Add Expense</h2>
+        <form id="expenseForm">
+          <input type="text" id="desc" placeholder="Description" required />
+          <input type="number" id="amount" placeholder="Amount" min="0.01" step="0.01" required />
+          <input type="number" id="userId" placeholder="User  ID" min="1" required />
+          <input type="text" id="groupName" placeholder="Group Name" required />
+          <button type="submit">Add Expense</button>
+        </form>
+      </section>
+
+      <section id="view-expense">
+        <h2>📜 View Expenses</h2>
+        <div class="filter-container">
+          <input type="text" id="filterGroupName" placeholder="Enter Group Name" />
+          <button id="filterBtn">Filter by Group</button>
+          <button id="viewExpensesBtn">View All</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Description</th>
+              <th>Amount</th>
+              <th>User ID</th>
+              <th>Group Name</th>
+            </tr>
+          </thead>
+          <tbody id="expenseTableBody">
+            <!-- Dynamic rows will be inserted here -->
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // Render expenses in table with groupName directly from backend
+    function renderExpenses(expenses) {
+      const tbody = document.getElementById("expenseTableBody");
+      tbody.innerHTML = "";
+      expenses.forEach(expense => {
+        const amount = expense.amount ? expense.amount.toFixed(2) : "0.00";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${expense.id || "N/A"}</td>
+          <td>${expense.description || "No Description"}</td>
+          <td>₹${amount}</td>
+          <td>${expense.userId || "N/A"}</td>
+          <td>${expense.groupName || "No Group"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Load all expenses
+    function loadExpenses() {
+      fetch("http://localhost:8080/expenses")
+        .then(res => res.json())
+        .then(data => renderExpenses(data))
+        .catch(err => {
+          console.error("Error loading expenses:", err);
+          document.getElementById("expenseTableBody").innerHTML =
+            `<tr><td colspan="5" style="color:red;">Failed to load expenses.</td></tr>`;
+        });
+    }
+
+    // Filter expenses by group name
+    function filterByGroup() {
+      const groupName = document.getElementById("filterGroupName").value.trim();
+      if (!groupName) { alert("Please enter a Group Name"); return; }
+
+      fetch(`http://localhost:8080/expenses/groupName/${encodeURIComponent(groupName)}`)
+        .then(res => res.json())
+        .then(data => renderExpenses(data))
+        .catch(err => {
+          console.error("Error filtering expenses:", err);
+          document.getElementById("expenseTableBody").innerHTML =
+            `<tr><td colspan="5" style="color:red;">Failed to load filtered expenses.</td></tr>`;
+        });
+    }
+
+    // Add expense form
+    document.getElementById("expenseForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const description = document.getElementById("desc").value.trim();
+      const amount = parseFloat(document.getElementById("amount").value);
+      const userId = parseInt(document.getElementById("userId").value);
+      const groupName = document.getElementById("groupName").value.trim();
+
+      if (!description || isNaN(amount) || amount <= 0 || isNaN(userId) || !groupName) {
+        alert("Please fill in all fields correctly.");
+        return;
+      }
+
+      fetch("http://localhost:8080/expenses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ description, amount, userId, groupName }),
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert(`Expense Added: ${data.description} (${data.amount.toFixed(2)})`);
+        document.getElementById("expenseForm").reset();
+        loadExpenses();
+      })
+      .catch(err => {
+        console.error("Error adding expense:", err);
+        alert("Error adding expense. Please try again.");
+      });
+    });
+
+    // Button listeners
+    document.getElementById("viewExpensesBtn").addEventListener("click", loadExpenses);
+    document.getElementById("filterBtn").addEventListener("click", filterByGroup);
+
+    // Initialize
+    loadExpenses();
+  </script>
+</body>
+</html>
